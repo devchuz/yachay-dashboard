@@ -69,7 +69,7 @@ export async function loader(args: any) {
 
   const rs = await turso.execute(
     `SELECT codigo, nombre_solicitante, dni, telefono, comunidad, distrito, tipo_proyecto, descripcion,
-            facultades_sugeridas, valencia, facultad_asignada, estado, creado_en
+            facultades_sugeridas, valencia, facultad_asignada, encargado, estado, creado_en
      FROM solicitudes ORDER BY creado_en DESC`
   );
 
@@ -85,6 +85,7 @@ export async function loader(args: any) {
       comunidad: r.comunidad, distrito: r.distrito || "", tipo: r.tipo_proyecto,
       descripcion: r.descripcion, sugeridas: r.facultades_sugeridas,
       sugerida, valencia: r.valencia, facultad: r.facultad_asignada,
+      encargado: r.encargado || "",
       estado: r.estado, creado_en: r.creado_en, periodo: periodoDe(r.creado_en),
     };
   });
@@ -146,13 +147,14 @@ export async function action(args: any) {
   const estado = String(fd.get("estado"));
   const valencia = String(fd.get("valencia") || "");
   const facultad = String(fd.get("facultad") || "");
+  const encargado = String(fd.get("encargado") || "").trim();
   const telefono = String(fd.get("telefono") || "");
   const formularioUrl = String(fd.get("formulario_url") || "");
   const comentario = String(fd.get("comentario") || "").trim() || "Actualizado por Proyección Social";
 
   await turso.execute({
-    sql: "UPDATE solicitudes SET estado = ?, valencia = ?, facultad_asignada = ? WHERE codigo = ?",
-    args: [estado, valencia, facultad, codigo],
+    sql: "UPDATE solicitudes SET estado = ?, valencia = ?, facultad_asignada = ?, encargado = ? WHERE codigo = ?",
+    args: [estado, valencia, facultad, encargado, codigo],
   });
   await turso.execute({
     sql: "INSERT INTO historial_estados (codigo, estado_nuevo, comentario) VALUES (?, ?, ?)",
@@ -383,6 +385,7 @@ export default function Dashboard() {
                   <div style={S.cardRow}><span style={S.dni}>Comunidad:</span> {s.comunidad || "—"}</div>
                   <div style={S.cardRow}><span style={S.dni}>Necesidad:</span> {s.descripcion}</div>
                   <div style={S.cardRow}><span style={S.dni}>IA sugiere:</span> <span style={{ color: "#86efac", fontWeight: 600 }}>{parseSug(s.sugeridas)}</span></div>
+                  {s.encargado && <div style={S.cardRow}><span style={S.dni}>Encargado:</span> <span style={{ color: "#fcd34d", fontWeight: 600 }}>👤 {s.encargado}</span></div>}
                   <div style={S.cardRow}><span style={S.dni}>Tiempo:</span> <span style={{ color: s.estancada ? "#fca5a5" : "#cbd5e1", fontWeight: 600 }}>{s.estancada ? "⚠ " : "⏱ "}{s.diasEstado}d en estado · {s.diasTotal}d total</span></div>
                   <button onClick={() => abrirModal(s)} style={{ ...S.btnGestionar, width: "100%", marginTop: 10, padding: "12px" }}>⚙ Gestionar</button>
                 </div>
@@ -402,7 +405,7 @@ export default function Dashboard() {
                       <td style={S.td}><strong style={S.name}>{s.nombre}</strong><br /><span style={S.dni}>DNI: {s.dni || "—"}</span></td>
                       <td style={S.td}>{s.comunidad}<br /><span style={S.dni}>{s.distrito || "—"}</span></td>
                       <td style={S.tdDesc}>{s.descripcion}</td>
-                      <td style={S.tdSug}>{parseSug(s.sugeridas)}<br /><span style={S.dni}>Asignada: {normFac(s.facultad) || "pendiente"}</span></td>
+                      <td style={S.tdSug}>{parseSug(s.sugeridas)}<br /><span style={S.dni}>Asignada: {normFac(s.facultad) || "pendiente"}</span>{s.encargado && <><br /><span style={{ ...S.dni, color: "#fcd34d" }}>👤 {s.encargado}</span></>}</td>
                       <td style={S.td}>
                         <span style={badgeEstado(s.estado)}>{s.estado}</span><br />
                         <span style={S.periodoBadge}>{s.periodo}</span>
@@ -545,6 +548,9 @@ export default function Dashboard() {
               <div><span style={S.infoLbl}>Periodo</span><span style={S.infoVal}>{seleccionada.periodo}</span></div>
               <div style={{ gridColumn: "1 / -1" }}><span style={S.infoLbl}>Necesidad</span><span style={S.infoVal}>{seleccionada.descripcion}</span></div>
               <div style={{ gridColumn: "1 / -1" }}><span style={S.infoLbl}>Sugerencia de la IA</span><span style={{ ...S.infoVal, color: "#86efac" }}>{parseSug(seleccionada.sugeridas)}</span></div>
+              {seleccionada.encargado && (
+                <div style={{ gridColumn: "1 / -1" }}><span style={S.infoLbl}>Encargado actual</span><span style={{ ...S.infoVal, color: "#fcd34d", fontWeight: 700 }}>👤 {seleccionada.encargado}</span></div>
+              )}
             </div>
 
             {estadoModal !== "observada" && (
@@ -571,6 +577,19 @@ export default function Dashboard() {
                   <option value="">— Seleccionar —</option>
                   {FACULTADES.map((f) => <option key={f} value={f}>{normFac(f)}</option>)}
                 </select>
+              </div>
+              <div style={S.campo}>
+                <label style={S.label}>Encargado / Responsable</label>
+                <input
+                  name="encargado"
+                  type="text"
+                  placeholder="Ej: Dr. Juan Ríos, Coordinador de Extensión..."
+                  defaultValue={seleccionada.encargado || ""}
+                  style={S.selModal}
+                />
+                <span style={{ fontSize: 11, color: MUTED, display: "block", marginTop: 5 }}>
+                  Persona responsable de atender esta solicitud (docente, coordinador, etc.)
+                </span>
               </div>
               <div style={S.campo}>
                 <label style={S.label}>Estado</label>
@@ -655,6 +674,28 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+      {/* ===== FOOTER ===== */}
+      <footer style={S.footer}>
+        <div style={S.footerInner}>
+          <span style={S.footerText}>
+            Desarrollado por{" "}
+            <a
+              href="https://github.com/devchuz"
+              target="_blank"
+              rel="noreferrer"
+              style={S.footerLink}
+            >
+              devchuz
+            </a>
+            {" · "}
+            Equipo Yachay · UNCP · Transformagob 2026
+          </span>
+          <span style={S.footerSep}>·</span>
+          <a href="mailto:jhonrinconroman@gmail.com" style={S.footerLink}>
+            jhonrinconroman@gmail.com
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -723,4 +764,9 @@ const S: Record<string, CSSProperties> = {
   btnGuardarModal: { background: VERDE_DARK, color: "#fff", border: "none", borderRadius: 10, padding: "12px 24px", fontSize: 14, fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 24px rgba(21,128,61,0.25)" },
   sel: { border: `1px solid ${BORDER}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, background: PANEL_2, color: TEXT, outline: "none" },
   empty: { padding: 24, textAlign: "center", color: MUTED, fontSize: 14 },
+  footer: { borderTop: `1px solid ${BORDER}`, marginTop: 40, padding: "20px 24px", background: "rgba(15,23,42,0.8)" },
+  footerInner: { maxWidth: 1600, margin: "0 auto", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const, justifyContent: "center" },
+  footerText: { color: MUTED, fontSize: 13 },
+  footerLink: { color: VERDE, fontWeight: 700, textDecoration: "none" },
+  footerSep: { color: BORDER, fontSize: 13 },
 };

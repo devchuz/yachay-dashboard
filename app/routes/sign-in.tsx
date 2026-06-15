@@ -17,14 +17,10 @@ export default function SignInPage() {
         <aside
           style={{
             ...S.info,
-            minHeight: esMovil ? 340 : 640,
+            minHeight: esMovil ? 300 : 640,
             padding: esMovil ? "30px 24px" : "50px 42px",
           }}
         >
-          <div style={S.logoBig}>
-            <span style={S.logoText}>UNCP</span>
-          </div>
-
           <p style={S.infoLabel}>
             Dirección de Proyección Social y Extensión Cultural
           </p>
@@ -87,6 +83,23 @@ export default function SignInPage() {
               </a>
             </div>
           </div>
+
+          {/* Créditos desarrollador */}
+          <div style={S.devBox}>
+            Desarrollado por{" "}
+            <a
+              href="https://github.com/devchuz"
+              target="_blank"
+              rel="noreferrer"
+              style={S.devLink}
+            >
+              devchuz
+            </a>
+            {" · "}
+            <a href="mailto:jhonrinconroman@gmail.com" style={S.devLink}>
+              jhonrinconroman@gmail.com
+            </a>
+          </div>
         </aside>
 
         {/* Panel derecho login */}
@@ -124,9 +137,7 @@ export default function SignInPage() {
                   fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
                 },
                 elements: {
-                  rootBox: {
-                    width: "100%",
-                  },
+                  rootBox: { width: "100%" },
                   card: {
                     width: "100%",
                     maxWidth: "100%",
@@ -136,15 +147,8 @@ export default function SignInPage() {
                     borderRadius: "18px",
                     padding: esMovil ? "22px" : "26px",
                   },
-                  headerTitle: {
-                    color: "#f8fafc",
-                    fontSize: "21px",
-                    fontWeight: "850",
-                  },
-                  headerSubtitle: {
-                    color: "#94a3b8",
-                    fontSize: "15px",
-                  },
+                  headerTitle: { color: "#f8fafc", fontSize: "21px", fontWeight: "850" },
+                  headerSubtitle: { color: "#94a3b8", fontSize: "15px" },
                   socialButtonsBlockButton: {
                     height: "50px",
                     backgroundColor: "#1f2937",
@@ -153,22 +157,10 @@ export default function SignInPage() {
                     fontSize: "15px",
                     fontWeight: "700",
                   },
-                  socialButtonsBlockButtonText: {
-                    color: "#f8fafc",
-                    fontSize: "15px",
-                    fontWeight: "700",
-                  },
-                  dividerLine: {
-                    backgroundColor: "#334155",
-                  },
-                  dividerText: {
-                    color: "#94a3b8",
-                  },
-                  formFieldLabel: {
-                    color: "#e5e7eb",
-                    fontSize: "15px",
-                    fontWeight: "700",
-                  },
+                  socialButtonsBlockButtonText: { color: "#f8fafc", fontSize: "15px", fontWeight: "700" },
+                  dividerLine: { backgroundColor: "#334155" },
+                  dividerText: { color: "#94a3b8" },
+                  formFieldLabel: { color: "#e5e7eb", fontSize: "15px", fontWeight: "700" },
                   formFieldInput: {
                     height: "50px",
                     backgroundColor: "#1f2937",
@@ -177,9 +169,7 @@ export default function SignInPage() {
                     fontSize: "16px",
                     borderRadius: "10px",
                   },
-                  formFieldInputShowPasswordButton: {
-                    color: "#94a3b8",
-                  },
+                  formFieldInputShowPasswordButton: { color: "#94a3b8" },
                   formButtonPrimary: {
                     height: "50px",
                     backgroundColor: "#15803d",
@@ -189,25 +179,11 @@ export default function SignInPage() {
                     borderRadius: "10px",
                     boxShadow: "0 10px 24px rgba(21,128,61,0.25)",
                   },
-                  footer: {
-                    backgroundColor: "rgba(17,24,39,0.96)",
-                    borderTop: "1px solid #334155",
-                  },
-                  footerActionText: {
-                    color: "#94a3b8",
-                    fontSize: "14px",
-                  },
-                  footerActionLink: {
-                    color: "#86efac",
-                    fontSize: "14px",
-                    fontWeight: "800",
-                  },
-                  identityPreviewText: {
-                    color: "#e5e7eb",
-                  },
-                  identityPreviewEditButton: {
-                    color: "#86efac",
-                  },
+                  footer: { backgroundColor: "rgba(17,24,39,0.96)", borderTop: "1px solid #334155" },
+                  footerActionText: { color: "#94a3b8", fontSize: "14px" },
+                  footerActionLink: { color: "#86efac", fontSize: "14px", fontWeight: "800" },
+                  identityPreviewText: { color: "#e5e7eb" },
+                  identityPreviewEditButton: { color: "#86efac" },
                 },
               }}
             />
@@ -231,7 +207,6 @@ function useEsMovil(): boolean {
   useEffect(() => {
     const check = () => setEsMovil(window.innerWidth < 820);
     check();
-
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
@@ -263,7 +238,7 @@ const S: Record<string, CSSProperties> = {
 
   info: {
     backgroundImage:
-      "linear-gradient(160deg, rgba(5,46,22,0.97) 0%, rgba(20,83,45,0.93) 48%, rgba(21,128,61,0.86) 100%), url('/images/uncp-campus.jpg')",
+      "linear-gradient(160deg, rgba(5,46,22,0.97) 0%, rgba(20,83,45,0.93) 48%, rgba(21,128,61,0.86) 100%)",
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
@@ -272,26 +247,8 @@ const S: Record<string, CSSProperties> = {
     gap: 18,
   },
 
-  logoBig: {
-    width: 72,
-    height: 72,
-    borderRadius: 18,
-    background: "linear-gradient(135deg, #15803d, #22c55e)",
-    display: "grid",
-    placeItems: "center",
-    boxShadow: "0 12px 30px rgba(34,197,94,0.25)",
-    border: "1px solid rgba(255,255,255,0.18)",
-  },
-
-  logoText: {
-    color: "#ffffff",
-    fontWeight: 900,
-    fontSize: 20,
-    letterSpacing: 1,
-  },
-
   infoLabel: {
-    margin: "8px 0 0",
+    margin: 0,
     color: "#bbf7d0",
     fontSize: 13,
     textTransform: "uppercase",
@@ -390,14 +347,27 @@ const S: Record<string, CSSProperties> = {
     textShadow: "0 2px 10px rgba(0,0,0,0.45)",
   },
 
-  contactIcon: {
-    flexShrink: 0,
-  },
+  contactIcon: { flexShrink: 0 },
 
   contactLink: {
     color: "#86efac",
     fontWeight: 800,
     textDecoration: "underline",
+  },
+
+  devBox: {
+    marginTop: 14,
+    fontSize: 12,
+    color: "rgba(187,247,208,0.6)",
+    paddingTop: 14,
+    borderTop: "1px solid rgba(187,247,208,0.12)",
+    textShadow: "0 1px 6px rgba(0,0,0,0.4)",
+  },
+
+  devLink: {
+    color: "#86efac",
+    fontWeight: 700,
+    textDecoration: "none",
   },
 
   formPanel: {
